@@ -2,7 +2,9 @@
 
 Фронтенд-прототип страницы заявки для клиента торговой компании. Покупатель видит, что происходит с заявкой, что подобрано, сколько это стоит и нужно ли что-то сделать, и скачивает PDF-счёт.
 
-**Демо:** https://pawa1207.github.io/buyer-cabinet/
+**Демо:** https://22764.online-vds.ru:8443/
+
+Запасной адрес: https://pawa1207.github.io/buyer-cabinet/
 
 Все реквизиты и счёт учебные.
 
@@ -12,13 +14,13 @@
 
 | Состояние | Ссылка | Нужно от покупателя |
 |---|---|---|
-| 1. Заявка принята | [?state=received](https://pawa1207.github.io/buyer-cabinet/?state=received) | ничего |
-| 2. Идёт подбор, 9 из 10 — **исходные данные** | [?state=matching](https://pawa1207.github.io/buyer-cabinet/?state=matching) | ничего; можно не ждать десятую позицию |
-| 3. Предложение на согласовании | [?state=approval](https://pawa1207.github.io/buyer-cabinet/?state=approval) | согласовать 9 позиций или подождать |
-| 4. Согласовано, ждём оплату | [?state=approved](https://pawa1207.github.io/buyer-cabinet/?state=approved) | оплатить счёт |
-| 5. Оплачено, готовим отгрузку | [?state=preparing](https://pawa1207.github.io/buyer-cabinet/?state=preparing) | ничего |
-| 6. Отгружено частично, 7 из 9 | [?state=partiallyShipped](https://pawa1207.github.io/buyer-cabinet/?state=partiallyShipped) | ничего |
-| 7. Заявка выполнена | [?state=shipped](https://pawa1207.github.io/buyer-cabinet/?state=shipped) | ничего |
+| 1. Заявка принята | [?state=received](https://22764.online-vds.ru:8443/?state=received) | ничего |
+| 2. Идёт подбор, 9 из 10 — **исходные данные** | [?state=matching](https://22764.online-vds.ru:8443/?state=matching) | ничего; можно не ждать десятую позицию |
+| 3. Предложение на согласовании | [?state=approval](https://22764.online-vds.ru:8443/?state=approval) | согласовать 9 позиций или подождать |
+| 4. Согласовано, ждём оплату | [?state=approved](https://22764.online-vds.ru:8443/?state=approved) | оплатить счёт |
+| 5. Оплачено, готовим отгрузку | [?state=preparing](https://22764.online-vds.ru:8443/?state=preparing) | ничего |
+| 6. Отгружено частично, 7 из 9 | [?state=partiallyShipped](https://22764.online-vds.ru:8443/?state=partiallyShipped) | ничего |
+| 7. Заявка выполнена | [?state=shipped](https://22764.online-vds.ru:8443/?state=shipped) | ничего |
 
 Кнопки покупателя в состояниях 2 и 3 тоже работают и меняют состояние.
 
@@ -104,15 +106,57 @@ npm run preview    # просмотр сборки
 
 ## Публикация
 
-Демо размещено на GitHub Pages. Каждый push в `main` запускает [workflow](.github/workflows/deploy.yml): установка → тесты → сборка → публикация. Если тесты не прошли, сайт не обновится.
+Каждый push в `main` запускает [workflow](.github/workflows/deploy.yml): установка → тесты → сборка → публикация по двум адресам. Если тесты не прошли, ни один сайт не обновится.
 
-Чтобы повторить у себя:
+- **Основной адрес** — VPS с Debian 12: nginx и сертификат Let's Encrypt. Порт 8443, потому что 443 на этом сервере занят другим приложением.
+- **Запасной** — GitHub Pages, на случай недоступности сервера.
+
+Пути в сборке относительные, поэтому одна и та же папка `dist/` работает в корне домена, в подпапке и на любом статическом хостинге.
+
+### GitHub Pages
 
 1. Сделайте fork или загрузите код в свой репозиторий.
-2. В **Settings → Pages → Source** выберите **GitHub Actions**. Через CLI: `gh api -X POST repos/ВЛАДЕЛЕЦ/РЕПОЗИТОРИЙ/pages -f build_type=workflow`.
+2. В **Settings → Pages → Source** выберите **GitHub Actions**.
 3. Отправьте коммит в `main` или запустите workflow вручную на вкладке **Actions**.
 
-Пути в сборке относительные, поэтому папка `dist/` без изменений работает и на любом другом статическом хостинге.
+### Свой сервер
+
+Нужны Debian или Ubuntu, доменное имя и готовый сертификат. В [deploy/nginx.conf](deploy/nginx.conf) замените имя сервера и пути к сертификату. Затем от `root`, из папки проекта:
+
+```bash
+apt-get update && apt-get install -y nginx
+
+# пользователь, который умеет только принимать сборку
+useradd --system --create-home --home-dir /var/lib/cabinet --shell /bin/sh cabinet
+install -d /var/www
+install -d -o cabinet -g cabinet /var/www/buyer-cabinet /var/www/buyer-cabinet/releases
+install -m 755 deploy/receive.sh /usr/local/bin/receive-buyer-cabinet
+
+# ключ для GitHub Actions; ему доступна одна команда
+ssh-keygen -t ed25519 -N '' -f deploy_key
+install -d -o root -g cabinet -m 750 /var/lib/cabinet/.ssh
+echo "restrict,command=\"/usr/local/bin/receive-buyer-cabinet\" $(cat deploy_key.pub)" > /var/lib/cabinet/.ssh/authorized_keys
+
+install -m 644 deploy/nginx.conf /etc/nginx/sites-available/buyer-cabinet
+ln -s /etc/nginx/sites-available/buyer-cabinet /etc/nginx/sites-enabled/
+nginx -t && systemctl reload nginx
+```
+
+После продления сертификата nginx нужно перечитать: положите `systemctl reload nginx` в скрипт внутри `/etc/letsencrypt/renewal-hooks/deploy/`.
+
+В репозитории, **Settings → Secrets and variables → Actions**, задайте:
+
+| Имя | Тип | Значение |
+|---|---|---|
+| `DEPLOY_SSH_KEY` | секрет | содержимое `deploy_key`; после этого удалите файл |
+| `DEPLOY_HOST` | переменная | имя сервера |
+| `DEPLOY_KNOWN_HOSTS` | переменная | вывод `ssh-keyscan -t ed25519 ИМЯ_СЕРВЕРА`, сверенный с ключом сервера |
+
+[Скрипт приёма](deploy/receive.sh) распаковывает сборку в новую папку и переключает сайт символической ссылкой, поэтому посетитель не увидит наполовину обновлённую страницу. Три последние версии остаются для отката. Первую выкладку вручную можно сделать так:
+
+```bash
+tar -czf - -C dist . | ssh -T -i deploy_key cabinet@ИМЯ_СЕРВЕРА
+```
 
 ## Как мог бы выглядеть бэкенд
 
