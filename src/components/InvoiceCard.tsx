@@ -2,6 +2,7 @@ import { formatMoney, positions } from '../domain/format';
 import type { Order } from '../domain/order';
 import type { OrderView } from '../domain/orderView';
 import { DownloadInvoice } from './DownloadInvoice';
+import { PaymentQr } from './PaymentQr';
 
 interface Props {
   view: OrderView;
@@ -37,6 +38,9 @@ export function InvoiceCard({ view, invoice }: Props) {
           </p>
           {/* Когда скачать счёт — главное действие, кнопка уже есть в блоке статуса. */}
           {!view.actions.includes('downloadInvoice') && <DownloadInvoice invoice={invoice} />}
+          {view.invoiceStage === 'final' && payment === 'unpaid' && (
+            <PaymentQr invoiceNumber={invoice.number} totalKopecks={totalKopecks} />
+          )}
           {!totalIsFinal && (
             <p className="muted invoice__note">
               Счёт предварительный: сумма вырастет, если подберём последнюю позицию. Пока не оплачивайте его.

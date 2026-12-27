@@ -1,15 +1,25 @@
 :root {
+  color-scheme: light;
   --ink: #17272d;
   --ink-soft: #52646b;
   --line: #d5dddf;
+  --control-line: #93a3a9;
   --ground: #eef2f2;
   --surface: #fff;
-  /* Только для текущего этапа и того, что ждёт покупателя */
-  --accent: #d2703a;
-  --accent-dark: #9c4517;
-  --accent-tint: #fdf0e8;
-  --done: #1e6b4d;
-  --done-tint: #e3f2eb;
+  --button: #17272d;
+  --button-hover: #2c434c;
+  --button-ink: #fff;
+  /* Жёлто-оранжевый: текущий этап и то, что ждёт покупателя */
+  --accent: #f5a51f;
+  --accent-track: #fbe6bd;
+  --accent-ink: #b35c00;
+  --accent-tint: #fff5de;
+  /* Зелёный: пройдено, оплачено, отгружено */
+  --done: #1d8a5a;
+  --done-mark: #fff;
+  --done-ink: #17694a;
+  --done-tint: #e1f3ea;
+  --demo-bar: #17272d;
   --radius: 14px;
   --gap: 20px;
 
@@ -17,6 +27,28 @@
   background: var(--ground);
   font: 400 16px/1.5 'Golos Text Variable', system-ui, sans-serif;
   -webkit-text-size-adjust: 100%;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --ink: #e9eff1;
+  --ink-soft: #a5b5bb;
+  --line: #33444b;
+  --control-line: #647981;
+  --ground: #10191d;
+  --surface: #1a272c;
+  --button: #e9eff1;
+  --button-hover: #fff;
+  --button-ink: #17272d;
+  --demo-bar: #050a0c;
+  --accent: #ffb731;
+  --accent-track: #4d4020;
+  --accent-ink: #ffc85f;
+  --accent-tint: #332a14;
+  --done: #3dbb80;
+  --done-mark: #0d1f17;
+  --done-ink: #6fd8a6;
+  --done-tint: #173528;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -39,7 +71,7 @@ h2 { font-size: 1.25rem; line-height: 1.3; font-weight: 600; }
 
 .card { background: var(--surface); border-radius: var(--radius); padding: 28px; }
 
-.demo-bar { position: sticky; top: 0; z-index: 2; background: var(--ink); color: #fff; font-size: 0.875rem; }
+.demo-bar { position: sticky; top: 0; z-index: 2; background: var(--demo-bar); color: #fff; font-size: 0.875rem; }
 .demo-bar__inner { max-width: 1240px; margin: 0 auto; padding: 8px 24px; display: flex; align-items: center; gap: 8px; }
 .demo-bar__short { display: none; }
 .demo-bar select, .demo-bar button {
@@ -51,9 +83,14 @@ h2 { font-size: 1.25rem; line-height: 1.3; font-weight: 600; }
 
 .site-header { background: var(--surface); border-bottom: 1px solid var(--line); }
 .site-header__inner {
-  max-width: 1240px; margin: 0 auto; padding: 14px 24px;
+  max-width: 1240px; margin: 0 auto; padding: 10px 24px;
   display: flex; justify-content: space-between; align-items: center; gap: 16px;
 }
+.theme-toggle {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 6px 12px; white-space: nowrap;
+  border: 1px solid var(--line); border-radius: 8px; background: none; color: inherit; font: inherit; font-size: 0.875rem; cursor: pointer;
+}
+.theme-toggle:hover { border-color: var(--control-line); }
 .brand { display: flex; align-items: center; gap: 10px; font-weight: 600; }
 .site-footer { max-width: 1240px; margin: 0 auto; padding: 0 24px 32px; color: var(--ink-soft); font-size: 0.875rem; }
 
@@ -66,11 +103,11 @@ h2 { font-size: 1.25rem; line-height: 1.3; font-weight: 600; }
   border: 1px solid transparent; border-radius: 10px; font: inherit; font-weight: 500; line-height: 1.25;
   text-align: center; text-decoration: none; cursor: pointer; transition: background-color 0.15s, border-color 0.15s;
 }
-.button--primary { background: var(--ink); color: #fff; }
-.button--primary:hover { background: #2c434c; }
-.button--secondary { background: var(--surface); color: var(--ink); border-color: #93a3a9; }
+.button--primary { background: var(--button); color: var(--button-ink); }
+.button--primary:hover { background: var(--button-hover); }
+.button--secondary { background: var(--surface); color: var(--ink); border-color: var(--control-line); }
 .button--secondary:hover { border-color: var(--ink); background: var(--ground); }
-.button--quiet { background: none; color: var(--ink); padding-inline: 0; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: #93a3a9; }
+.button--quiet { background: none; color: var(--ink); padding-inline: 0; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--control-line); }
 .button--quiet:hover { text-decoration-color: currentColor; }
 
 .payer { margin-top: 36px; display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 28px; }

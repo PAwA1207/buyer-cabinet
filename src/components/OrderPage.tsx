@@ -9,6 +9,7 @@ import { InvoiceCard } from './InvoiceCard';
 import { ItemsTable } from './ItemsTable';
 import { PayerDetails } from './PayerDetails';
 import { StatusCard } from './StatusCard';
+import { ThemeToggle } from './ThemeToggle';
 
 export function OrderPage({ order }: { order: Order }) {
   const [scenarioId, selectScenario] = useScenario(deriveProcessing(order));
@@ -33,6 +34,7 @@ export function OrderPage({ order }: { order: Order }) {
             <img src="./favicon.svg" alt="" width="28" height="28" />
             Кабинет покупателя
           </span>
+          <ThemeToggle />
         </div>
       </header>
       <main className="page">

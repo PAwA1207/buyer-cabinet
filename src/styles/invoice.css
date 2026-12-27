@@ -7,4 +7,9 @@
 .invoice__note { margin-top: 12px; }
 
 .badge { padding: 3px 10px; border-radius: 6px; background: var(--ground); font-size: 0.875rem; font-weight: 500; }
-.badge--paid { background: var(--done-tint); color: var(--done); }
+.badge--paid { background: var(--done-tint); color: var(--done-ink); }
+
+.qr { display: flex; align-items: center; gap: 16px; margin-top: 20px; }
+.qr svg { flex: none; width: 148px; height: 148px; border-radius: 8px; box-shadow: 0 0 0 1px var(--line); }
+.qr p { display: grid; gap: 4px; line-height: 1.35; }
+.qr strong { font-weight: 600; }

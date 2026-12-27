@@ -129,7 +129,7 @@ function describe(processing: ProcessingStatus, facts: Facts): Copy {
         headline: 'Состав согласован, ждём оплату',
         description: `В заказе ${positions(offered)}. Сумма больше не изменится.`,
         next: 'После оплаты начнём готовить отгрузку.',
-        required: 'Скачайте счёт и передайте его в оплату',
+        required: 'Оплатите счёт',
         actions: ['downloadInvoice'],
       };
     case 'preparing':

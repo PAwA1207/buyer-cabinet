@@ -24,9 +24,9 @@
 .line__no-price { grid-column: span 3; padding-left: 14px; color: var(--ink-soft); }
 
 .line--waiting .line__client { color: var(--ink); }
-.searching { display: inline-block; padding: 4px 12px; border: 1px dashed var(--accent); border-radius: 8px; color: var(--accent-dark); font-weight: 500; }
+.searching { display: inline-block; padding: 4px 12px; border: 1px dashed var(--accent); border-radius: 8px; color: var(--accent-ink); font-weight: 500; }
 .line--excluded { color: var(--ink-soft); }
-.shipped { padding: 3px 10px; border-radius: 6px; background: var(--done-tint); color: var(--done); font-weight: 500; }
+.shipped { padding: 3px 10px; border-radius: 6px; background: var(--done-tint); color: var(--done-ink); font-weight: 500; }
 
 .items__total {
   display: flex; justify-content: space-between; align-items: baseline; gap: 20px; padding: 20px 24px;
