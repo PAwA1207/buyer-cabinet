@@ -128,7 +128,7 @@ apt-get update && apt-get install -y nginx
 
 # пользователь, который умеет только принимать сборку
 useradd --system --create-home --home-dir /var/lib/cabinet --shell /bin/sh cabinet
-install -d /var/www
+install -d /var/www /var/www/acme
 install -d -o cabinet -g cabinet /var/www/buyer-cabinet /var/www/buyer-cabinet/releases
 install -m 755 deploy/receive.sh /usr/local/bin/receive-buyer-cabinet
 
@@ -141,6 +141,8 @@ install -m 644 deploy/nginx.conf /etc/nginx/sites-available/buyer-cabinet
 ln -s /etc/nginx/sites-available/buyer-cabinet /etc/nginx/sites-enabled/
 nginx -t && systemctl reload nginx
 ```
+
+Сертификат продлевает certbot (режим `webroot`, папка `/var/www/acme`): порт 80 в конфигурации обслуживает проверку Let's Encrypt, а остальные запросы перенаправляет на сайт. Проверить продление: `certbot renew --dry-run`.
 
 После продления сертификата nginx нужно перечитать: положите `systemctl reload nginx` в скрипт внутри `/etc/letsencrypt/renewal-hooks/deploy/`.
 
