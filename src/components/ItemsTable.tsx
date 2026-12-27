@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { formatEta, formatMoney, positions } from '../domain/format';
+import { shortEta, formatMoney, positions } from '../domain/format';
 import type { LineView, OrderView } from '../domain/orderView';
 
 /*
@@ -7,7 +7,7 @@ import type { LineView, OrderView } from '../domain/orderView';
  * CSS display сбрасывает табличную семантику, поэтому роли заданы явно.
  */
 export function ItemsTable({ view }: { view: OrderView }) {
-  const { lines, offeredCount, totalCount, totalKopecks, totalIsFinal, deliveryGroups } = view;
+  const { lines, offeredCount, totalCount, totalKopecks, totalIsFinal } = view;
   const without = lines.filter((line) => line.kind !== 'offered').map((line) => line.item.id);
 
   return (
@@ -15,26 +15,13 @@ export function ItemsTable({ view }: { view: OrderView }) {
       <div className="items__head">
         <h2 id="items-title">Товары в заявке</h2>
         {offeredCount > 0 && (
-          <p className="muted">
-            Названия у поставщика могут отличаться от ваших: Ду и DN — одно и то же обозначение диаметра, 3&nbsp;м и
-            3000&nbsp;мм — одна длина.
-          </p>
+          <p className="muted">Ду и DN — одно и то же обозначение диаметра.</p>
         )}
       </div>
 
-      {deliveryGroups.length > 0 && view.processing !== 'shipped' && (
-        <ul className="delivery" aria-label="Сроки отгрузки">
-          {deliveryGroups.map(({ eta, ids }) => (
-            <li key={eta}>
-              <strong>{positions(ids.length)}</strong> — отгрузка {eta}
-            </li>
-          ))}
-        </ul>
-      )}
-
       <div className="table" role="table" aria-labelledby="items-title">
         <div className="table__header" role="row">
-          {['№', 'Вы просили', 'Предлагаем', 'Кол-во', 'Цена', 'Сумма', 'Отгрузка'].map((title) => (
+          {['№', 'Вы просили', 'Предлагаем', 'Кол-во', 'Цена', 'Сумма', 'Отгрузка после оплаты'].map((title) => (
             <span key={title} role="columnheader">
               {title}
             </span>
@@ -89,19 +76,19 @@ function Line({ line }: { line: LineView }) {
           <Cell name="sum" label="Сумма">
             {formatMoney(line.item.lineTotalKopecks)}
           </Cell>
-          <Cell name="eta" label="Отгрузка">
+          <Cell name="eta" label="Отгрузка после оплаты">
             {line.shipment === 'shipped' ? (
               <span className="shipped">Отгружено</span>
             ) : line.item.shippingEta ? (
-              formatEta(line.item.shippingEta)
+              shortEta(line.item.shippingEta)
             ) : (
               'Срок уточняется'
             )}
           </Cell>
         </>
       ) : (
-        <Cell name="no-price" label="Цена и срок">
-          {line.kind === 'waiting' ? 'Цена и срок появятся после подбора' : 'Не входит в заказ и сумму'}
+        <Cell name="no-price" label="Цена">
+          {line.kind === 'waiting' ? 'Цена появится после подбора' : 'Не входит в сумму'}
         </Cell>
       )}
     </div>
@@ -110,12 +97,7 @@ function Line({ line }: { line: LineView }) {
 
 function Offer({ line }: { line: LineView }) {
   if (line.kind === 'offered') {
-    return (
-      <>
-        <span className="line__offer">{line.item.supplierName}</span>
-        <span className="line__sku">Артикул {line.item.supplierSku}</span>
-      </>
-    );
+    return <span className="line__offer">{line.item.supplierName}</span>;
   }
   if (line.kind === 'excluded') return <>Оформили заказ без этой позиции</>;
   return line.started ? <span className="searching">Ещё подбираем товар</span> : <span className="muted">В очереди на подбор</span>;

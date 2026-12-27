@@ -1,4 +1,4 @@
-import { formatEta, formatMoney, positions } from './format';
+import { positions } from './format';
 import { isMatched, type MatchedItem, type Order, type OrderItem, type PaymentStatus } from './order';
 import type { Scenario } from './scenarios';
 import { invoiceStageOf, STAGES, type InvoiceStage, type ProcessingStatus } from './status';
@@ -14,7 +14,7 @@ export interface StageView {
   title: string;
   state: 'done' | 'current' | 'blocked' | 'upcoming';
   caption: string;
-  /** Заполненность участка шкалы, 0–1. */
+  /** Доля выполненной работы на этапе, 0–1. */
   fill: number;
 }
 
@@ -24,7 +24,8 @@ export interface OrderView {
   processing: ProcessingStatus;
   headline: string;
   description: string;
-  next: string;
+  /** Следующий шаг. null — заявка завершена. */
+  next: string | null;
   /** Что требуется от покупателя. null — ничего. */
   required: string | null;
   actions: BuyerAction[];
@@ -37,7 +38,6 @@ export interface OrderView {
   totalIsFinal: boolean;
   payment: PaymentStatus;
   invoiceStage: InvoiceStage;
-  deliveryGroups: { eta: string; ids: number[] }[];
 }
 
 /** Собирает всё, что видит покупатель, из данных заявки и состояния. Чистая функция. */
@@ -63,7 +63,6 @@ export function buildOrderView(order: Order, scenario: Scenario): OrderView {
   return {
     processing,
     ...describe(processing, {
-      total: formatMoney(total),
       offered: offered.length,
       all: lines.length,
       shipped,
@@ -77,7 +76,6 @@ export function buildOrderView(order: Order, scenario: Scenario): OrderView {
     totalIsFinal: invoiceStage === 'final',
     payment: scenario.payment,
     invoiceStage,
-    deliveryGroups: groupByEta(offered.map((line) => line.item)),
   };
 }
 
@@ -86,17 +84,7 @@ function isShipped(id: number, { shippedItemIds }: Scenario): boolean {
   return shippedItemIds === 'all' || shippedItemIds.includes(id);
 }
 
-function groupByEta(items: MatchedItem[]): OrderView['deliveryGroups'] {
-  const groups = new Map<string, number[]>();
-  for (const item of items) {
-    const eta = item.shippingEta ? formatEta(item.shippingEta) : 'в срок, который уточняется';
-    groups.set(eta, [...(groups.get(eta) ?? []), item.id]);
-  }
-  return [...groups].map(([eta, ids]) => ({ eta, ids }));
-}
-
 interface Facts {
-  total: string;
   offered: number;
   all: number;
   shipped: number;
@@ -106,7 +94,7 @@ interface Facts {
 type Copy = Pick<OrderView, 'headline' | 'description' | 'next' | 'required' | 'actions'>;
 
 function describe(processing: ProcessingStatus, facts: Facts): Copy {
-  const { total, offered, all, shipped, missing } = facts;
+  const { offered, all, shipped, missing } = facts;
   const missingNames = missing
     .map((item) => `«${item.clientName}», ${item.quantity}\u00a0${item.unit}`)
     .join('; ');
@@ -115,39 +103,39 @@ function describe(processing: ProcessingStatus, facts: Facts): Copy {
     case 'received':
       return {
         headline: 'Заявка принята',
-        description: `Получили список, в нём ${positions(all)}. Цены и сроки появятся на этой странице по мере подбора.`,
-        next: 'Подберём товары поставщиков и посчитаем стоимость.',
+        description: `Получили ${positions(all)}. Цены и сроки появятся здесь.`,
+        next: 'Дальше подберём товары и посчитаем стоимость.',
         required: null,
         actions: [],
       };
     case 'matching':
       return {
         headline: `Подобрали ${offered} из ${positions(all)}`,
-        description: `Ещё ищем: ${missingNames} По остальным уже есть цены и сроки отгрузки.`,
-        next: 'Закончим подбор и попросим вас проверить состав и цены.',
+        description: `Ещё ищем: ${missingNames}`,
+        next: 'Дальше попросим вас проверить состав и цены.',
         required: null,
         actions: ['proceed'],
       };
     case 'approval':
       return {
         headline: 'Проверьте предложение',
-        description: `Готово ${positions(offered)} на ${total}. Пока нет предложения на ${missingNames} Можно оформить заказ без этой позиции или подождать.`,
-        next: 'После согласования зафиксируем состав, и счёт можно будет оплачивать.',
-        required: 'Сверьте товары и подтвердите состав заказа',
+        description: `Пока не нашли: ${missingNames} Можно оформить заказ без этой позиции или подождать.`,
+        next: 'После согласования счёт можно будет оплатить.',
+        required: 'Сверьте товары и согласуйте состав',
         actions: ['approve', 'keepSearching'],
       };
     case 'approved':
       return {
         headline: 'Состав согласован, ждём оплату',
-        description: `В заказе ${positions(offered)} на ${total}. Состав и сумма зафиксированы.`,
-        next: 'Получим оплату и начнём готовить отгрузку. Сроки считаются от оплаты.',
+        description: `В заказе ${positions(offered)}. Сумма больше не изменится.`,
+        next: 'После оплаты начнём готовить отгрузку.',
         required: 'Скачайте счёт и передайте его в оплату',
         actions: ['downloadInvoice'],
       };
     case 'preparing':
       return {
         headline: 'Готовим товары к отгрузке',
-        description: `Оплата получена. Собираем ${positions(offered)}: сроки различаются, поэтому заказ может уйти частями.`,
+        description: `Оплата получена. Собираем ${positions(offered)}, заказ может уйти частями.`,
         next: 'Отметим в списке каждую отгруженную позицию.',
         required: null,
         actions: [],
@@ -155,16 +143,16 @@ function describe(processing: ProcessingStatus, facts: Facts): Copy {
     case 'partiallyShipped':
       return {
         headline: `Отгрузили ${shipped} из ${positions(offered)}`,
-        description: 'Остальные готовим: у них более долгий срок отгрузки. В списке видно, что уже в пути.',
-        next: 'Отгрузим оставшиеся позиции и закроем заявку.',
+        description: 'Остальные готовим, у них срок отгрузки дольше.',
+        next: 'Дальше отгрузим оставшиеся позиции и закроем заявку.',
         required: null,
         actions: [],
       };
     case 'shipped':
       return {
         headline: 'Заявка выполнена',
-        description: `Все ${positions(offered)} отгружены. Счёт и состав заказа остаются доступны на этой странице.`,
-        next: 'Больше ничего делать не нужно.',
+        description: `Все ${positions(offered)} отгружены.`,
+        next: null,
         required: null,
         actions: [],
       };
@@ -176,25 +164,25 @@ function buildStages(
   { offered, all, shipped }: { offered: number; all: number; shipped: number },
 ): StageView[] {
   const current: Record<ProcessingStatus, Omit<StageView, 'title'> & { index: number }> = {
-    received: { index: 0, state: 'current', caption: 'Сейчас', fill: 0.5 },
-    matching: { index: 1, state: 'current', caption: `Сейчас: ${offered} из ${all}`, fill: offered / all },
-    approval: { index: 2, state: 'current', caption: 'Сейчас: ждём вас', fill: 0.5 },
-    approved: { index: 3, state: 'blocked', caption: 'Начнём после оплаты', fill: 0 },
-    preparing: { index: 3, state: 'current', caption: 'Сейчас: собираем', fill: 0.15 },
+    received: { index: 0, state: 'current', caption: 'Передаём на подбор', fill: 0.5 },
+    matching: { index: 1, state: 'current', caption: `${offered} из ${all}`, fill: offered / all },
+    approval: { index: 2, state: 'current', caption: 'Ждём вас', fill: 0.5 },
+    approved: { index: 3, state: 'blocked', caption: 'После оплаты', fill: 0 },
+    preparing: { index: 3, state: 'current', caption: 'Собираем заказ', fill: 0.15 },
     partiallyShipped: {
       index: 3,
       state: 'current',
-      caption: `Сейчас: ${shipped} из ${offered}`,
+      caption: `${shipped} из ${offered}`,
       fill: offered ? shipped / offered : 0,
     },
-    // Индекс за последним этапом: все участки пройдены.
+    // Индекс за последним этапом: все этапы пройдены.
     shipped: { index: STAGES.length, state: 'done', caption: '', fill: 1 },
   };
   const { index: active, ...activeStage } = current[processing];
 
   return STAGES.map((title, index) => {
-    if (index < active) return { title, state: 'done', caption: 'Готово', fill: 1 };
+    if (index < active) return { title, state: 'done', caption: '', fill: 1 };
     if (index === active) return { title, ...activeStage };
-    return { title, state: 'upcoming', caption: 'Впереди', fill: 0 };
+    return { title, state: 'upcoming', caption: '', fill: 0 };
   });
 }

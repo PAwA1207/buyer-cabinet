@@ -19,6 +19,9 @@ export function plural(count: number, one: string, few: string, many: string): s
 export const positions = (count: number): string =>
   `${count}\u00a0${plural(count, 'позиция', 'позиции', 'позиций')}`;
 
-/** «2-3 рабочих дня» → «2–3 рабочих дня» с неразрывной связкой. */
-export const formatEta = (eta: string): string =>
-  eta.replace(/(\d)-(\d+) /, '$1–$2\u00a0');
+/**
+ * «2-3 рабочих дня после оплаты» → «2–3 рабочих дня».
+ * «После оплаты» вынесено в заголовок колонки; срок в другом формате выводим как есть.
+ */
+export const shortEta = (eta: string): string =>
+  eta.replace(/^(\d+)-(\d+) (.+) после оплаты$/, '$1–$2\u00a0$3');

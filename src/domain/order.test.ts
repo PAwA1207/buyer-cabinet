@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { formatEta, formatMoney, positions } from './format';
+import { shortEta, formatMoney, positions } from './format';
 import { findOrderProblems, type Order } from './order';
 import { buildOrderView } from './orderView';
 import { getScenario, SCENARIOS } from './scenarios';
@@ -49,6 +49,11 @@ describe('представление для покупателя', () => {
     expect(waiting).toEqual(['approval', 'approved']);
   });
 
+  it('все сроки в заявке отсчитываются от оплаты, как сказано в заголовке колонки', () => {
+    const etas = order.items.flatMap(({ shippingEta }) => shippingEta ?? []);
+    expect(etas.every((eta) => eta.endsWith(' после оплаты'))).toBe(true);
+  });
+
   it('частичная отгрузка отмечает 7 позиций из 9', () => {
     const shipped = view('partiallyShipped').lines.filter(
       (line) => line.kind === 'offered' && line.shipment === 'shipped',
@@ -74,6 +79,7 @@ describe('форматирование', () => {
     expect(formatMoney(13_178_600).replace(/\s/g, ' ')).toBe('131 786 ₽');
     expect(formatMoney(150).replace(/\s/g, ' ')).toBe('1,50 ₽');
     expect([1, 3, 10].map(positions)).toEqual(['1\u00a0позиция', '3\u00a0позиции', '10\u00a0позиций']);
-    expect(formatEta('5-7 рабочих дней после оплаты')).toBe('5–7\u00a0рабочих дней после оплаты');
+    expect(shortEta('5-7 рабочих дней после оплаты')).toBe('5–7\u00a0рабочих дней');
+    expect(shortEta('по запросу')).toBe('по запросу');
   });
 });

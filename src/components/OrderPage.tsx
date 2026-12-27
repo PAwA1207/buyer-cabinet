@@ -33,7 +33,6 @@ export function OrderPage({ order }: { order: Order }) {
             <img src="./favicon.svg" alt="" width="28" height="28" />
             Кабинет покупателя
           </span>
-          <span className="site-header__payer">{order.payer.name}</span>
         </div>
       </header>
       <main className="page">

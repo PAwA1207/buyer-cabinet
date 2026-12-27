@@ -11,10 +11,7 @@ export function PayerDetails({ payer }: { payer: Order['payer'] }) {
 
   return (
     <section className="card payer" aria-labelledby="payer-title">
-      <div>
-        <h2 id="payer-title">Покупатель и плательщик</h2>
-        <p className="muted">На эти реквизиты выставляется счёт. {payer.note}</p>
-      </div>
+      <h2 id="payer-title">Покупатель и плательщик</h2>
       <dl>
         {rows.map(([term, value]) => (
           <div key={term}>

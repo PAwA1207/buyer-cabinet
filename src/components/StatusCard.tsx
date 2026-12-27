@@ -4,7 +4,7 @@ import type { Order } from '../domain/order';
 import type { OrderView } from '../domain/orderView';
 import type { ProcessingStatus } from '../domain/status';
 import { DownloadInvoice } from './DownloadInvoice';
-import { PipeProgress } from './PipeProgress';
+import { Progress } from './Progress';
 
 interface Props {
   view: OrderView;
@@ -23,17 +23,13 @@ export function StatusCard({ view, invoice, headlineRef, onMove }: Props) {
         <p className="status__description">{view.description}</p>
       </div>
 
+      <Progress stages={view.stages} />
+
       <div className={view.required ? 'todo todo--required' : 'todo'}>
-        <p className="todo__text">
-          {view.required ? (
-            <>
-              <span className="todo__label">Нужно от вас</span>
-              {view.required}
-            </>
-          ) : (
-            'От вас сейчас ничего не требуется'
-          )}
-        </p>
+        <div>
+          <p className="todo__text">{view.required ?? 'От вас сейчас ничего не требуется'}</p>
+          {view.next && <p className="muted">{view.next}</p>}
+        </div>
         {view.actions.length > 0 && (
           <div className="todo__actions">
             {view.actions.map((action) => {
@@ -41,7 +37,7 @@ export function StatusCard({ view, invoice, headlineRef, onMove }: Props) {
                 case 'proceed':
                   return (
                     <button key={action} type="button" className="button button--quiet" onClick={() => onMove('approval')}>
-                      Не ждать, оформить {positions(view.offeredCount)}
+                      Оформить {positions(view.offeredCount)} сейчас
                     </button>
                   );
                 case 'approve':
@@ -63,12 +59,6 @@ export function StatusCard({ view, invoice, headlineRef, onMove }: Props) {
           </div>
         )}
       </div>
-
-      <PipeProgress stages={view.stages} />
-
-      <p className="status__next">
-        <strong>Что дальше.</strong> {view.next}
-      </p>
     </section>
   );
 }
