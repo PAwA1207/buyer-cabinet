@@ -1,0 +1,10 @@
+node_modules
+dist
+*.log
+.DS_Store
+
+# Исходные материалы задания; нужные приложению копии лежат в public/
+/brief.md
+/order.json
+/positions.csv
+/invoice-demo.pdf

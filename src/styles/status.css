@@ -1,0 +1,53 @@
+.status { display: flex; flex-direction: column; gap: 22px; }
+.status__headline { font-size: clamp(1.625rem, 1.2rem + 1.7vw, 2.375rem); line-height: 1.15; font-weight: 600; letter-spacing: -0.015em; text-wrap: balance; }
+.status__description { margin-top: 10px; max-width: 62ch; }
+.status__next { color: var(--ink-soft); }
+.status__next strong { color: var(--ink); font-weight: 600; }
+
+.todo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 20px; padding: 6px 16px; min-height: 58px; border-radius: 10px; background: var(--ground); }
+.todo__actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.todo--required { background: var(--pipe-tint); padding: 16px; gap: 14px 20px; }
+.todo--required .todo__text { font-weight: 500; }
+.todo__label { display: block; color: var(--pipe-dark); font-size: 0.875rem; }
+
+.pipe { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.pipe__segment { position: relative; display: block; height: 18px; margin: 5px 0; background: #dfe6e7; }
+/* Заполненная часть трубы */
+.pipe__segment::before {
+  content: ''; position: absolute; inset: 0; transform: scaleX(var(--fill)); transform-origin: left;
+  background: linear-gradient(var(--pipe) 0 22%, var(--pipe-light) 22% 40%, var(--pipe) 40% 78%, #b95a28 78%);
+  transition: transform 0.5s ease-out;
+}
+/* Муфта в начале участка */
+.pipe__segment::after {
+  content: ''; position: absolute; left: 0; top: -5px; width: 14px; height: 28px; border-radius: 3px; background: #b9c5c8;
+}
+.pipe__stage--done .pipe__segment::after, .pipe__stage--current .pipe__segment::after { background: var(--pipe-dark); }
+.pipe__stage:last-child .pipe__segment { border-radius: 0 4px 4px 0; overflow: visible; }
+.pipe__text { display: block; padding: 8px 12px 0 0; }
+.pipe__title, .pipe__caption { display: block; }
+.pipe__title { font-weight: 500; line-height: 1.3; }
+.pipe__caption { margin-top: 2px; font-size: 0.875rem; color: var(--ink-soft); }
+.pipe__stage--upcoming .pipe__title { color: var(--ink-soft); font-weight: 400; }
+.pipe__stage--current .pipe__title { font-weight: 600; }
+.pipe__stage--current .pipe__caption { color: var(--pipe-dark); font-weight: 500; }
+
+@media (max-width: 600px) {
+  .status { gap: 18px; }
+  .todo__actions { width: 100%; }
+  .todo__actions .button:not(.button--quiet) { flex: 1 1 100%; }
+  .todo { padding-block: 12px 6px; }
+  .todo:not(:has(.todo__actions)) { padding-block: 12px; min-height: 0; }
+
+  /* Труба идёт вниз */
+  .pipe { grid-template-columns: 1fr; padding-left: 5px; }
+  .pipe__stage { display: grid; grid-template-columns: 14px 1fr; column-gap: 18px; min-height: 60px; }
+  .pipe__segment { height: auto; margin: 0; }
+  .pipe__segment::before {
+    transform: scaleY(var(--fill)); transform-origin: top;
+    background: linear-gradient(90deg, var(--pipe) 0 22%, var(--pipe-light) 22% 40%, var(--pipe) 40% 78%, #b95a28 78%);
+  }
+  .pipe__segment::after { left: -5px; top: 0; width: 24px; height: 12px; }
+  .pipe__stage:last-child .pipe__segment { border-radius: 0 0 4px 4px; }
+  .pipe__text { padding: 0 0 12px; margin-top: -4px; }
+}

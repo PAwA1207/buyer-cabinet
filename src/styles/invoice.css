@@ -1,0 +1,11 @@
+.invoice { display: flex; flex-direction: column; align-items: stretch; }
+.invoice__head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
+.invoice__total { margin-top: 22px; font-size: 2.125rem; line-height: 1.1; font-weight: 600; letter-spacing: -0.015em; white-space: nowrap; }
+.invoice__scope { margin-top: 4px; }
+.invoice__empty { margin: 22px 0 6px; font-size: 1.125rem; font-weight: 500; }
+.invoice__may-change { margin-top: 14px; padding-top: 14px; border-top: 1px dashed #93a3a9; font-size: 0.9375rem; }
+.invoice .button { margin-top: 20px; }
+.invoice__note { margin-top: 12px; }
+
+.badge { padding: 3px 10px; border-radius: 6px; background: var(--ground); font-size: 0.875rem; font-weight: 500; }
+.badge--paid { background: var(--done-tint); color: var(--done); }
